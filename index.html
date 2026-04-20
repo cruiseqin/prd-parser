@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRD智能解析工具 - AI前端实战演示</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      min-height: 600px;
+    }
+
+    .input-section {
+      padding: 30px;
+      border-right: 1px solid #e5e7eb;
+    }
+
+    .output-section {
+      padding: 30px;
+      background: #f9fafb;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #1f2937;
+    }
+
+    textarea {
+      width: 100%;
+      height: 300px;
+      padding: 15px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Courier New', monospace;
+      resize: vertical;
+      transition: border-color 0.3s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    button.secondary:hover {
+      background: #e5e7eb;
+      box-shadow: none;
+    }
+
+    .config-panel {
+      margin-top: 20px;
+      padding: 20px;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+
+    .config-item {
+      margin-bottom: 15px;
+    }
+
+    .config-item label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .config-item input,
+    .config-item select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .output-area {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .stats {
+      margin-top: 15px;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .stat-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      color: #6b7280;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .progress-bar {
+      margin-top: 15px;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s;
+      width: 0%;
+    }
+
+    .status-message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status-message.success {
+      background: #d1fae5;
+      color: #065f46;
+      display: block;
+    }
+
+    .status-message.error {
+      background: #fee2e2;
+      color: #991b1b;
+      display: block;
+    }
+
+    .status-message.info {
+      background: #dbeafe;
+      color: #1e40af;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      .input-section {
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📄 PRD智能解析工具</h1>
+      <p>AI前端实战演示：自动提取字段、按钮、页面需求</p>
+    </header>
+
+    <div class="main-content">
+      <div class="input-section">
+        <h2 class="section-title">输入PRD文本</h2>
+        <textarea id="prdInput" placeholder="请粘贴PRD文档内容...
+
+示例：
+用户需要填写姓名，最多20个字符，必填
+请输入邮箱地址，用于接收验证邮件
+点击提交按钮后，先校验表单，校验通过则调用接口"></textarea>
+
+        <div class="config-panel">
+          <h3 style="font-size: 14px; margin-bottom: 15px;">⚙️ API配置</h3>
+          <div class="config-item">
+            <label>API Key</label>
+            <input type="password" id="apiKey" placeholder="输入你的API密钥">
+          </div>
+          <div class="config-item">
+            <label>API Base URL</label>
+            <input type="text" id="apiUrl" value="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions">
+          </div>
+          <div class="config-item">
+            <label>Model</label>
+            <select id="model">
+              <option value="qwen-turbo">通义千问 Turbo</option>
+              <option value="qwen-plus">通义千问 Plus</option>
+              <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+            </select>
+          </div>
+          <div class="config-item">
+            <label>Temperature (创造力)</label>
+            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.3">
+            <span id="tempValue">0.3</span>
+          </div>
+          <div class="config-item">
+            <label>并发数</label>
+            <input type="number" id="concurrency" min="1" max="10" value="3">
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="parseBtn" onclick="startParsing()">🚀 开始解析</button>
+          <button class="secondary" onclick="loadExample()">📋 加载示例</button>
+          <button class="secondary" onclick="clearAll()">🗑️ 清空</button>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div id="statusMessage" class="status-message"></div>
+      </div>
+
+      <div class="output-section">
+        <h2 class="section-title">解析结果</h2>
+        <div class="output-area" id="outputArea">// 解析结果将显示在这里...</div>
+
+        <div class="stats" id="statsPanel" style="display: none;">
+          <h3 style="font-size: 14px; margin-bottom: 10px;">📊 统计信息</h3>
+          <div class="stat-item">
+            <span class="stat-label">总Chunk数：</span>
+            <span class="stat-value" id="totalChunks">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">有效需求：</span>
+            <span class="stat-value" id="validRequirements">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">字段需求：</span>
+            <span class="stat-value" id="fieldCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">按钮需求：</span>
+            <span class="stat-value" id="buttonCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">页面需求：</span>
+            <span class="stat-value" id="pageCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">处理耗时：</span>
+            <span class="stat-value" id="processingTime">0ms</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
