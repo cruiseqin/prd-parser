@@ -449,12 +449,30 @@ function clearAll() {
   updateProgress(0);
 }
 
-// 温度滑块实时更新显示
+// 模型与API URL映射表
+const MODEL_URL_MAP = {
+  'qwen-turbo': 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+  'qwen-plus': 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+  'gpt-3.5-turbo': 'https://api.openai.com/v1/chat/completions'
+};
+
+// 温度滑块实时更新显示 + 模型切换自动更新API URL
 document.addEventListener('DOMContentLoaded', () => {
   const tempSlider = document.getElementById('temperature');
   const tempValue = document.getElementById('tempValue');
-  
+
   tempSlider.addEventListener('input', (e) => {
     tempValue.textContent = e.target.value;
+  });
+
+  // 切换模型时自动更新 API Base URL
+  const modelSelect = document.getElementById('model');
+  const apiUrlInput = document.getElementById('apiUrl');
+
+  modelSelect.addEventListener('change', (e) => {
+    const newUrl = MODEL_URL_MAP[e.target.value];
+    if (newUrl) {
+      apiUrlInput.value = newUrl;
+    }
   });
 });
